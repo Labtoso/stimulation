@@ -30,9 +30,10 @@ function track(node, dur) {
 }
 
 function can() { return audioReady() && voices < MAX_VOICES; }
+const ok = (...v) => v.every(Number.isFinite);
 
 export function tone({ freq = 440, type = 'sine', a = 0.004, d = 0.15, vol = 0.3, bus = 'sfx', when = 0, slide = 0, detune = 0, sustain = 0, r = 0.05, filter = 0, q = 1, pan = 0 }) {
-  if (!can()) return;
+  if (!can() || !ok(freq, when, vol)) return;
   const ctx = getCtx();
   const t = ctx.currentTime + when;
   const o = ctx.createOscillator();
@@ -65,7 +66,7 @@ export function tone({ freq = 440, type = 'sine', a = 0.004, d = 0.15, vol = 0.3
 }
 
 export function hiss({ a = 0.002, d = 0.1, vol = 0.2, bus = 'sfx', when = 0, type = 'bandpass', freq = 2000, q = 1, sweep = 0, rate = 1, pan = 0 }) {
-  if (!can()) return;
+  if (!can() || !ok(freq, when, vol)) return;
   const ctx = getCtx();
   const t = ctx.currentTime + when;
   const s = ctx.createBufferSource();

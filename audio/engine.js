@@ -26,9 +26,39 @@ function makeClipCurve(amount = 2.2) {
   return curve;
 }
 
+// iOS mutes Web Audio while the ringer switch is on silent unless the page
+// holds a "playback" audio session. Newer Safari has navigator.audioSession,
+// older ones switch over when an <audio> element plays, so we loop a tiny
+// silent WAV once on the first gesture.
+let silentEl = null;
+function silentWav() {
+  const rate = 8000, n = 800;
+  const buf = new ArrayBuffer(44 + n);
+  const v = new DataView(buf);
+  const w = (o, s) => [...s].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+  w(0, 'RIFF'); v.setUint32(4, 36 + n, true); w(8, 'WAVE'); w(12, 'fmt ');
+  v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, rate, true); v.setUint32(28, rate, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true);
+  w(36, 'data'); v.setUint32(40, n, true);
+  for (let i = 0; i < n; i++) v.setUint8(44 + i, 128);
+  return URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
+}
+function iosSession() {
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { /* not supported */ }
+  if (!silentEl) {
+    silentEl = document.createElement('audio');
+    silentEl.setAttribute('playsinline', '');
+    silentEl.loop = true;
+    silentEl.src = silentWav();
+    silentEl.volume = 0.01;
+  }
+  silentEl.play().catch(() => {});
+}
+
 export function unlockAudio() {
+  iosSession();
   if (started) {
-    if (ctx.state === 'suspended') ctx.resume();
+    if (ctx.state !== 'running') ctx.resume().catch(() => {});
     return ctx;
   }
   const AC = window.AudioContext || window.webkitAudioContext;
@@ -38,8 +68,8 @@ export function unlockAudio() {
   master.gain.value = 0;
 
   comp = ctx.createDynamicsCompressor();
-  comp.threshold.value = -16;
-  comp.knee.value = 4;
+  comp.threshold.value = -12;
+  comp.knee.value = 6;
   comp.ratio.value = 20;
   comp.attack.value = 0.002;
   comp.release.value = 0.12;
@@ -49,7 +79,7 @@ export function unlockAudio() {
   clip.oversample = '2x';
 
   ceiling = ctx.createGain();
-  ceiling.gain.value = 0.8;
+  ceiling.gain.value = 0.9;
 
   analyser = ctx.createAnalyser();
   analyser.fftSize = 512;
@@ -71,17 +101,31 @@ export function unlockAudio() {
 
   started = true;
   applyVolume(true);
-  if (ctx.state === 'suspended') ctx.resume();
+  // A short blip from a buffer source is what finally unlocks some mobile browsers.
+  const b = ctx.createBufferSource();
+  b.buffer = ctx.createBuffer(1, 1, 22050);
+  b.connect(ctx.destination);
+  b.start(0);
+  if (ctx.state !== 'running') ctx.resume().catch(() => {});
+  ctx.onstatechange = () => bus.emit('audio:state', ctx.state);
   bus.emit('audio:ready');
   return ctx;
 }
+
+// Keep trying on every kind of gesture: Safari only counts touchend/click,
+// Chrome already accepts pointerdown. Also resume after the tab comes back.
+const kick = () => { if (!started || ctx.state !== 'running') unlockAudio(); };
+for (const ev of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) addEventListener(ev, kick, { capture: true, passive: true });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && started && ctx.state !== 'running') ctx.resume().catch(() => {}); });
 
 export function noise() { return noiseBuf; }
 
 // Volume always ramps up from silence instead of jumping.
 export function applyVolume(fromZero = false) {
   if (!started) return;
-  const target = state.settings.muted ? 0 : Math.pow(state.settings.volume, 1.6);
+  // Makeup gain in front of the limiter: individual sounds are mixed quietly so
+  // dozens can overlap, this brings the sum back up, the limiter caps the peaks.
+  const target = state.settings.muted ? 0 : Math.pow(state.settings.volume, 1.2) * 4;
   const now = ctx.currentTime;
   master.gain.cancelScheduledValues(now);
   if (fromZero) master.gain.setValueAtTime(0, now);

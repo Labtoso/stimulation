@@ -4,7 +4,7 @@ import { tone, hiss, st } from './sfx.js';
 // Tiny drum machine + bass + lead, scheduled ahead on the audio clock.
 // Instruments take an absolute AudioContext time.
 
-const rel = (t) => Math.max(0, t - getCtx().currentTime);
+const rel = (t) => (Number.isFinite(t) ? Math.max(0, t - getCtx().currentTime) : 0);
 
 export const inst = {
   kick(t, bus = 'music', v = 1) {

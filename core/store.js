@@ -4,7 +4,7 @@ const KEY = 'stimos.v1';
 
 const defaults = () => ({
   settings: {
-    volume: 0.35,
+    volume: 0.5,
     muted: false,
     juice: 7,
     lang: navigator.language?.startsWith('de') ? 'de' : 'en',
