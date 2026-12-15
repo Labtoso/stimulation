@@ -6,7 +6,7 @@ import { bus } from '../core/bus.js';
 // so stacking many layers in Overload cannot clip or get painfully loud.
 
 let ctx = null;
-let master, comp, clip, ceiling, analyser;
+let master, comp, clip, ceiling, analyser, verbIn;
 const buses = {};
 let noiseBuf = null;
 let started = false;
@@ -15,6 +15,30 @@ export function audioReady() { return started && ctx && ctx.state === 'running';
 export function getCtx() { return ctx; }
 export function getBus(name) { return buses[name] || buses.sfx; }
 export function getAnalyser() { return analyser; }
+export function getSend() { return verbIn; }
+
+// Small bright room: stereo noise with an exponential tail that gets darker as
+// it decays, plus a few early reflections. Built once, used by every sound.
+function makeImpulse(dur = 1.6) {
+  const rate = ctx.sampleRate;
+  const len = Math.floor(rate * dur);
+  const buf = ctx.createBuffer(2, len, rate);
+  for (let ch = 0; ch < 2; ch++) {
+    const d = buf.getChannelData(ch);
+    let lp = 0;
+    for (let i = 0; i < len; i++) {
+      const t = i / len;
+      const k = 0.9 - t * 0.75;
+      lp += (Math.random() * 2 - 1 - lp) * k;
+      d[i] = lp * Math.pow(1 - t, 3.2);
+    }
+    for (const [ms, g] of [[11, 0.5], [19, 0.35], [29, 0.28], [41, 0.2]]) {
+      const at = Math.floor(rate * (ms + ch * 3) / 1000);
+      if (at < len) d[at] += g * (ch ? -1 : 1);
+    }
+  }
+  return buf;
+}
 
 function makeClipCurve(amount = 2.2) {
   const n = 2048;
@@ -68,15 +92,15 @@ export function unlockAudio() {
   master.gain.value = 0;
 
   comp = ctx.createDynamicsCompressor();
-  comp.threshold.value = -12;
-  comp.knee.value = 6;
-  comp.ratio.value = 20;
-  comp.attack.value = 0.002;
-  comp.release.value = 0.12;
+  comp.threshold.value = -10;
+  comp.knee.value = 8;
+  comp.ratio.value = 12;
+  comp.attack.value = 0.003;
+  comp.release.value = 0.15;
 
   clip = ctx.createWaveShaper();
-  clip.curve = makeClipCurve();
-  clip.oversample = '2x';
+  clip.curve = makeClipCurve(1.5);
+  clip.oversample = 'none';
 
   ceiling = ctx.createGain();
   ceiling.gain.value = 0.9;
@@ -94,6 +118,18 @@ export function unlockAudio() {
     g.connect(master);
     buses[name] = g;
   }
+
+  verbIn = ctx.createGain();
+  const pre = ctx.createDelay(0.1);
+  pre.delayTime.value = 0.016;
+  const hp = ctx.createBiquadFilter();
+  hp.type = 'highpass';
+  hp.frequency.value = 280;
+  const conv = ctx.createConvolver();
+  conv.buffer = makeImpulse();
+  const wet = ctx.createGain();
+  wet.gain.value = 0.32;
+  verbIn.connect(pre).connect(hp).connect(conv).connect(wet).connect(master);
 
   noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
   const d = noiseBuf.getChannelData(0);
@@ -125,7 +161,7 @@ export function applyVolume(fromZero = false) {
   if (!started) return;
   // Makeup gain in front of the limiter: individual sounds are mixed quietly so
   // dozens can overlap, this brings the sum back up, the limiter caps the peaks.
-  const target = state.settings.muted ? 0 : Math.pow(state.settings.volume, 1.2) * 4;
+  const target = state.settings.muted ? 0 : Math.pow(state.settings.volume, 1.2) * 2.5;
   const now = ctx.currentTime;
   master.gain.cancelScheduledValues(now);
   if (fromZero) master.gain.setValueAtTime(0, now);

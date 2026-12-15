@@ -96,8 +96,8 @@ export default {
           poured = 0;
           if (n >= 10000) unlock('sand_10k');
           if (m === WATER) sfx.water();
-          else if (m === FIRE || m === SPARK || m === LAVA) sfx.knack(0.3);
-          else sfx.gear(0.25);
+          else if (m === FIRE || m === SPARK || m === LAVA) sfx.sizzle();
+          else sfx.sand();
         }
       }
     }

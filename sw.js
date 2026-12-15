@@ -1,5 +1,5 @@
 // Offline cache. Bump VERSION when files change so clients pick up the new build.
-const VERSION = 'stimos-5';
+const VERSION = 'stimos-6';
 const FILES = [
   './',
   'apps/achievements.js',

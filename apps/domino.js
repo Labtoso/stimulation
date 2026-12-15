@@ -66,7 +66,7 @@ export default {
         const steps = Math.floor(d / SPACING);
         for (let i = 1; i <= steps; i++) {
           add(drawing.last.x + Math.cos(dir) * SPACING * i, drawing.last.y + Math.sin(dir) * SPACING * i, dir);
-          sfx.clack(0.35, (stones.length % 12) - 6);
+          sfx.place(stones.length);
         }
         drawing.last = { x: drawing.last.x + Math.cos(dir) * SPACING * steps, y: drawing.last.y + Math.sin(dir) * SPACING * steps };
         updateCount();
@@ -128,7 +128,7 @@ export default {
           const d = Math.hypot(next.x - s.x, next.y - s.y);
           if (d < SPACING * 2.2) {
             next.falling = true; next.va = Math.max(1.6, s.va * 0.55);
-            sfx.clack(0.6, Math.min(24, (fallen % 24)) - 6);
+            sfx.domino(next.idx, stones.length, Math.max(-0.8, Math.min(0.8, ((next.x - cam.x) * cam.z) / (v.w / 2))));
             if (fallen % 8 === 0) haptic('tap');
           } else if (!s.gapReported) {
             s.gapReported = true;
@@ -148,8 +148,8 @@ export default {
         const r = v.canvas.getBoundingClientRect();
         if (fallen >= 100) unlock('domino_100');
         if (fallen > 5) {
-          sfx.levelUp();
-          shake(0.2);
+          sfx.dominoFinale(fallen);
+          shake(0.2 + Math.min(0.3, fallen / 400));
           addXP(Math.min(120, fallen / 2), { x: r.left + v.w / 2, y: r.top + v.h / 2 });
           submitScore('domino', fallen);
         }
