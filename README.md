@@ -13,7 +13,7 @@ Erst die ruhigen Sachen:
 - Glow Draw: Leuchtstift mit 2- bis 12-facher Spiegelung
 - Slicer, Rhythm Tap, Domino Dreams, Fidget Box, Zen-Teich
 - Synth-Pad mit Looper
-- Video Stimulation: bis zu vier Clips gleichzeitig, darunter Seife schneiden, ein Endlos-Runner und Plinko, dazu Untertitel Wort für Wort. Alles wird live gerendert, es sind keine echten Videos.
+- Video Stimulation: Seife schneiden, Schleim, Knete, Sand, Hydraulikpresse und Runner-Gameplay, mehrere Clips gleichzeitig, dazu Untertitel Wort für Wort. Die Videos laufen über den YouTube-Player, aber erst wenn man zustimmt. Wer das nicht will, bekommt selbst gezeichnete Clips.
 
 Dann OVERLOAD. Ein roter Knopf, zehn Stufen, ein Chaos-Knopf und ein Pegel, der bei 100 % alles schmelzen lässt. Danach startet das System neu und du bekommst die Trophäe „Gehirn gegrillt“.
 
@@ -43,9 +43,13 @@ Dann `http://localhost:8000` öffnen. Mit `?quick` wird der Bootscreen überspru
 
 Der Code ist reines JavaScript mit ES-Modulen: `core/` (Fenster, Spielstand, Apps), `audio/`, `fx/`, `ui/`, `apps/`, `assets/`. Der Spielstand liegt nur im `localStorage` des Browsers.
 
+## Videos
+
+Die Liste steht in `apps/videos.js`, nach Kategorie sortiert. Das sind nur YouTube-IDs, also einfach austauschen. Videos, deren Einbettung gesperrt ist, werden beim Abspielen übersprungen und gemerkt. Abgespielt wird über `youtube-nocookie.com`, stumm, der Originalton lässt sich per Knopf einschalten. Die Videos gehören ihren Urhebern, hier wird nichts kopiert oder selbst gehostet.
+
 ## Sounds und Lizenzen
 
-Es gibt keine Audiodateien. Jeder Ton wird beim Abspielen mit der Web Audio API erzeugt, aus Oszillatoren, Rauschen und Filtern. Nichts davon ist aufgenommen.
+Es gibt keine Audiodateien. Jeder Ton wird beim Abspielen mit der Web Audio API erzeugt, aus Oszillatoren, FM-Glocken, gefiltertem Rauschen und einem Raumhall, der ebenfalls im Browser berechnet wird. Nichts davon ist aufgenommen.
 
 Schriften:
 

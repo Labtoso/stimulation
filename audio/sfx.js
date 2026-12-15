@@ -2,9 +2,8 @@ import { getCtx, getBus, getSend, noise, audioReady } from './engine.js';
 import { state } from '../core/store.js';
 
 // Every sound in the OS is built here from oscillators, filtered noise and envelopes.
-// No sample files. Most sounds are three layers: a short noise transient for the
-// "tick", a pitched body, and a tail that goes into the shared room reverb.
-// Small random pitch and level changes keep repeated sounds from getting tiring.
+// No samples. A sound is usually a noise tick, a pitched body and a tail into the
+// shared reverb. Pitch and level wobble a little so repeats do not wear out.
 
 const st = (n) => Math.pow(2, n / 12);
 const PENTA = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24, 26, 28, 31, 33, 36];
