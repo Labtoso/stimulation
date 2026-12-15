@@ -1,4 +1,4 @@
-import { state, setSetting, resetAll } from '../core/store.js';
+import { state, setSetting, resetAll, save } from '../core/store.js';
 import { tr } from '../core/i18n.js';
 import { owns, shopItems } from '../core/game.js';
 import { sfx } from '../audio/sfx.js';
@@ -53,12 +53,17 @@ export default {
           <p class="hint">${tr('Auch ohne Strobe-frei gibt es nie mehr als drei helle Wechsel pro Sekunde über große Flächen.', 'Even with strobe-free off there are never more than three bright changes per second over large areas.')}</p>
         </section>
         <section>
+          <h3>Video Stimulation</h3>
+          <div class="row"><span>${tr('Echte Videos von YouTube', 'Real videos from YouTube')}</span><button class="switch" role="switch" id="s-yt"></button></div>
+          <p class="hint">${tr('Wenn an, lädt der Video-Feed den YouTube-Player. Dabei gehen Daten an Google. Aus heißt: nur die selbst gezeichneten Clips.', 'When on, the video feed loads the YouTube player, which sends data to Google. Off means drawn clips only.')}</p>
+        </section>
+        <section>
           <h3>System</h3>
           <div class="row wrap gap">
             <button class="btn" id="s-install">${tr('Als App installieren', 'Install as app')}</button>
             <button class="btn danger" id="s-reset">${tr('Alles zurücksetzen', 'Reset everything')}</button>
           </div>
-          <p class="hint">${tr('Fortschritt liegt nur in deinem Browser (localStorage). Kein Server, kein Konto, kein Tracking.', 'Progress lives only in your browser (localStorage). No server, no account, no tracking.')}</p>
+          <p class="hint">${tr('Fortschritt liegt nur in deinem Browser (localStorage). Kein Server, kein Konto. YouTube lädt nur, wenn du es oben erlaubst.', 'Progress lives only in your browser (localStorage). No server, no account. YouTube only loads if you allow it above.')}</p>
           <p class="hint legal-links"><a href="https://labtoso.de/impressum/" target="_blank" rel="noopener">${tr('Impressum', 'Imprint')}</a><a href="https://labtoso.de/datenschutz/" target="_blank" rel="noopener">${tr('Datenschutz', 'Privacy')}</a></p>
         </section>
       </div>`;
@@ -159,6 +164,15 @@ export default {
     seg('#s-cursor', 'cursor');
     seg('#s-pack', 'clickPack');
     seg('#s-lang', 'lang');
+
+    const yt = $('#s-yt');
+    yt.setAttribute('aria-checked', String(state.video.consent === true));
+    yt.addEventListener('click', () => {
+      state.video.consent = state.video.consent !== true;
+      save();
+      yt.setAttribute('aria-checked', String(state.video.consent));
+      sfx.toggle(state.video.consent);
+    });
 
     $('#s-install').addEventListener('click', async () => {
       const p = window.__installPrompt;

@@ -265,12 +265,18 @@ body.is-meltdown .topbar { transform: translateY(-4px) skewY(2deg); }
 .vs-panes[data-n="3"] { grid-template-rows: 1fr 1fr 1fr; }
 .vs-panes[data-n="4"] { grid-template: 1fr 1fr / 1fr 1fr; }
 .vs-pane { position: relative; overflow: hidden; touch-action: none; }
-.vs-pane canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.vs-pane { container-type: size; background: #000; }
+.vs-media { position: absolute; inset: 0; overflow: hidden; }
+.vs-media canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.vs-media iframe { position: absolute; left: 50%; top: 50%; width: max(100cqw, 177.78cqh); height: max(100cqh, 56.25cqw); translate: -50% -50%; border: 0; pointer-events: none; opacity: 0; transition: opacity .35s; }
+.vs-pane.is-playing iframe { opacity: 1; }
+.vs-hit { position: absolute; inset: 0; z-index: 1; touch-action: none; }
+.vs-pane.is-loud { box-shadow: inset 0 0 0 3px var(--accent); }
 .vs-pane.swipe-up { animation: vsUp .32s cubic-bezier(.2,.9,.3,1.2); }
 .vs-pane.swipe-down { animation: vsDown .32s cubic-bezier(.2,.9,.3,1.2); }
 @keyframes vsUp { from { transform: translateY(40%); opacity: .3; } to { transform: none; opacity: 1; } }
 @keyframes vsDown { from { transform: translateY(-40%); opacity: .3; } to { transform: none; opacity: 1; } }
-.vs-label { position: absolute; left: 10px; top: 8px; font: 600 11px/1 var(--font-ui); letter-spacing: .06em; text-transform: uppercase; color: #fff; background: rgba(0,0,0,.45); padding: 4px 7px; border-radius: 6px; pointer-events: none; }
+.vs-label { position: absolute; z-index: 2; left: 10px; bottom: 10px; font: 600 11px/1 var(--font-ui); letter-spacing: .06em; text-transform: uppercase; color: #fff; background: rgba(0,0,0,.45); padding: 4px 7px; border-radius: 6px; pointer-events: none; }
 .vs-caption { position: absolute; left: 8%; right: 64px; top: 50%; transform: translateY(-50%); text-align: center; pointer-events: none; z-index: 2; }
 .vs-panes[data-n="1"] ~ .vs-caption { top: 70%; }
 .vs-caption span { font: 800 clamp(22px, 7.5cqw, 40px)/1.08 var(--font-title); color: #fff; text-transform: uppercase; letter-spacing: -.01em; -webkit-text-stroke: 1.5px #000; paint-order: stroke fill; text-shadow: 0 3px 0 #000, 0 0 14px rgba(0,0,0,.6); }
@@ -288,3 +294,22 @@ body.is-meltdown .topbar { transform: translateY(-4px) skewY(2deg); }
 .vs-progress i { display: block; height: 100%; width: 0; background: var(--accent); }
 .win-body:has(.vstim) { container-type: inline-size; }
 @media (prefers-reduced-motion: reduce) { .vs-pane.swipe-up, .vs-pane.swipe-down, .vs-caption.pop span { animation: none; } }
+
+.vs-chips { position: absolute; left: 0; right: 0; top: 0; z-index: 4; display: flex; gap: 6px; padding: 8px 10px; overflow-x: auto; scrollbar-width: none; background: linear-gradient(rgba(0,0,0,.55), transparent); }
+.vs-chips[hidden] { display: none; }
+.vs-chips::-webkit-scrollbar { display: none; }
+.vs-chip { flex: none; padding: 6px 11px; border-radius: 99px; font: 600 12px/1 var(--font-ui); color: #fff; background: rgba(0,0,0,.5); border: 1px solid rgba(255,255,255,.18); }
+.vs-chip.is-on { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+.vs-btn.is-on svg { background: var(--accent); color: var(--accent-ink); }
+.vstim.no-cc .vs-caption { display: none; }
+.vs-note { position: absolute; left: 12px; right: 70px; top: 48px; z-index: 5; padding: 9px 12px; border-radius: 12px; background: rgba(0,0,0,.72); color: #fff; font-size: 12px; line-height: 1.4; }
+.vs-note[hidden] { display: none; }
+.vs-consent { position: absolute; inset: 0; z-index: 6; display: grid; place-items: center; padding: 20px; background: rgba(10,9,7,.86); }
+.vs-consent > div { max-width: 340px; background: var(--surface); border: 1px solid var(--line-2); border-radius: 18px; padding: 18px; }
+.vs-consent h3 { font: 800 20px/1.15 var(--font-title); margin: 0 0 8px; }
+.vs-consent p { font-size: 13px; line-height: 1.5; color: var(--muted); margin: 0 0 12px; }
+.vs-consent-btns { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.vs-consent .legal-links { margin: 4px 0 0; }
+.is-phone-feed .vs-side { bottom: 34px; gap: 16px; }
+.is-phone-feed .vs-caption { top: 62%; }
+.vs-btn[hidden] { display: none; }

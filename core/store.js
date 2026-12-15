@@ -30,6 +30,7 @@ const defaults = () => ({
     scores: {},
   },
   overload: { consent: false, unlocked: false, meltdowns: 0 },
+  video: { consent: null, bad: [], sound: false },
   secrets: { found: [] },
   firstRun: true,
 });
