@@ -9,7 +9,7 @@ import { shake } from '../fx/shake.js';
 import { haptic, juice } from '../fx/juice.js';
 import { addXP, stat, unlock, submitScore } from '../core/game.js';
 
-// Four lanes, notes generated from the same pattern that drives the synth band,
+// Four lanes, notes built from the same pattern that drives the synth band,
 // so every note sits on a real beat. Keys D F J K or tap the lanes.
 
 const KEYS = ['d', 'f', 'j', 'k'];

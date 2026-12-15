@@ -21,7 +21,7 @@ export default {
       <p class="only-phone"><b>On a phone</b> every app takes the whole screen. Go back with the arrow top left or swipe in from the left edge. The bar at the bottom has the feed, OVERLOAD and trophies.</p>
       <p class="only-desk"><b>Windows</b> can be dragged, thrown, resized from the bottom right corner and maximized by double-clicking the title bar. Alt+W closes, Alt+Tab switches.</p>
       <p><b>Progress</b> stays in your browser. No account, no server.</p>
-      <p><b>Sound</b> starts quiet and fades up. Every sound is generated live in the browser, there are no audio files.</p>
+      <p><b>Sound</b> starts quiet and fades up. Every sound is made live in the browser. There are no audio files.</p>
       <p class="muted">Warning: the Overload area contains fast motion, color changes and loud sounds.</p>
     `)}<p class="legal-links"><a href="https://labtoso.de/impressum/" target="_blank" rel="noopener">${tr('Impressum', 'Imprint')}</a><a href="https://labtoso.de/datenschutz/" target="_blank" rel="noopener">${tr('Datenschutz', 'Privacy')}</a></p></article>`;
   },

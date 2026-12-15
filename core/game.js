@@ -159,8 +159,8 @@ export function buy(item) {
   return 'ok';
 }
 
-// Daily quests and weekly challenges, generated from the date so they stay stable
-// for the day without a server.
+// Daily quests and weekly challenges. Seeded by the date, so they stay the same
+// all day without a server.
 const QUEST_POOL = [
   { id: 'pop', stat: 'pop', n: 150, de: 'Platz 150 Blasen', en: 'Pop 150 bubbles' },
   { id: 'domino', stat: 'domino_fall', n: 60, de: 'Lass 60 Dominos fallen', en: 'Topple 60 dominoes' },
