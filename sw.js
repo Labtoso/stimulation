@@ -1,5 +1,5 @@
 // Offline cache. Bump VERSION when files change so clients pick up the new build.
-const VERSION = 'stimos-3';
+const VERSION = 'stimos-4';
 const FILES = [
   './',
   'apps/achievements.js',
@@ -43,6 +43,7 @@ const FILES = [
   'core/wm.js',
   'css/apps.css',
   'css/os.css',
+  'css/phone.css',
   'fx/flash.js',
   'fx/juice.js',
   'fx/overload-fx.js',
@@ -56,6 +57,7 @@ const FILES = [
   'ui/errors.js',
   'ui/mascot.js',
   'ui/panic.js',
+  'ui/phone.js',
   'ui/shell.js',
 ];
 

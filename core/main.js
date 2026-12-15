@@ -1,7 +1,7 @@
 import { state, save } from './store.js';
 import { bus } from './bus.js';
 import { tr } from './i18n.js';
-import { initWM } from './wm.js';
+import { initWM, isMobile } from './wm.js';
 import { launch } from './apps.js';
 import { ensureQuests, updateStreak, unlock } from './game.js';
 import { initParticles, setPalette } from '../fx/particles.js';
@@ -12,6 +12,7 @@ import { initPanic } from '../ui/panic.js';
 import { initCursor } from '../ui/cursor.js';
 import { initMascot, mascotFirstVisit } from '../ui/mascot.js';
 import { runBoot } from '../ui/boot.js';
+import { initPhone } from '../ui/phone.js';
 
 export function applyTheme() {
   const t = state.settings.theme;
@@ -44,6 +45,7 @@ async function start() {
   initBackground(document.getElementById('bg'));
   initWM(document.getElementById('windows'));
   initShell();
+  if (isMobile()) initPhone();
   initPanic();
   initCursor(document.getElementById('cursor-fx'));
   blockZoomAndRefresh();
