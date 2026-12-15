@@ -31,6 +31,7 @@ const defaults = () => ({
   },
   overload: { consent: false, unlocked: false, meltdowns: 0 },
   video: { consent: null, bad: [], sound: false },
+  v3: { fabrik: null, wheelDay: null, chests: 0 },
   secrets: { found: [] },
   firstRun: true,
 });
@@ -57,6 +58,7 @@ function load() {
 
 export const state = load();
 state.video ||= { consent: null, bad: [], sound: false };
+state.v3 ||= { fabrik: null, wheelDay: null, chests: 0 };
 
 let saveTimer = 0;
 export function save() {

@@ -18,8 +18,8 @@ let voices = 0;
 const MAX_VOICES = 64;
 
 // how much each bus sends to the room, and how much pitch wobble it gets by default
-const SEND = { sfx: 0.2, ui: 0.08, music: 0.1, overload: 0.06, ambient: 0.35 };
-const HUM = { sfx: 0.012, ui: 0.01, music: 0, overload: 0, ambient: 0.01 };
+const SEND = { sfx: 0.1, ui: 0.03, music: 0.08, overload: 0.04, ambient: 0.3 };
+const HUM = { sfx: 0, ui: 0, music: 0, overload: 0, ambient: 0 };
 
 function env(g, t, a, peak, d, sustain = 0, r = 0.05) {
   g.gain.setValueAtTime(0.0001, t);
@@ -328,6 +328,48 @@ export const sfx = {
   sizzle(v = 1) {
     hiss({ a: 0.01, d: 0.1, vol: 0.18 * v, freq: 3000, q: 0.6 });
     for (let i = 0; i < 3; i++) tick(rr(0.06, 0.14) * v, rr(3000, 6000), 'sfx', rr(0, 0.07), rr(-0.4, 0.4));
+  },
+  // number counting up: short bell ticks that climb
+  countTick(i = 0) {
+    tick(0.05, 5000);
+    tone({ freq: 880 * st(Math.min(24, penta(i % 12))), type: 'square', d: 0.025, vol: 0.05, filter: 3500, fenv: 2, hum: 0, verb: 0.1 });
+  },
+  // escalating hit, each one higher and heavier
+  slam(n = 0) {
+    tone({ freq: 140 + n * 30, slide: 0.5, d: 0.12, vol: 0.35 });
+    snap(0.2, 1800 + n * 400, 1.5);
+    tone({ freq: 440 * st(n * 4), type: 'triangle', d: 0.1, vol: 0.06, hum: 0 });
+    hiss({ a: 0.05, d: 0.25, vol: 0.06 + n * 0.03, freq: 600, sweep: 6, q: 2 });
+  },
+  // reward sting, 0 small .. 3 huge
+  reveal(r = 0) {
+    tone({ freq: 70, d: 0.5 + r * 0.2, vol: 0.4, verb: 0.1, hum: 0 });
+    hiss({ a: 0.005, d: 0.4, vol: 0.2, freq: 3000, sweep: 0.2, q: 0.6 });
+    const chord = [[0, 4, 7], [0, 4, 7, 11], [0, 4, 7, 12, 16], [0, 4, 7, 11, 14, 19, 24]][r];
+    chord.forEach((x, k) => bell({ freq: 523 * st(x), ratio: 2, index: 1, d: 0.8 + r * 0.3, vol: 0.06, when: 0.04 + k * 0.05, pan: (k / chord.length - 0.5) * 1.2, verb: 0.45 }));
+    if (r >= 2) sfx.glitter(6 + r * 4);
+    if (r >= 3) setTimeout(() => sfx.fanfare(), 350);
+  },
+  wheelTick(i = 0) {
+    tick(0.08, 5500);
+    tone({ freq: 1200 + (i % 2) * 200, type: 'triangle', d: 0.02, vol: 0.07 });
+  },
+  // knife going through soap: dense, dry crunch grains, louder with speed
+  crunch(v = 1, pan = 0) {
+    const n = 2 + Math.round(v * 4);
+    for (let i = 0; i < n; i++) hiss({ d: rr(0.004, 0.012), vol: rr(0.06, 0.14) * (0.5 + v * 0.6), freq: rr(1500, 4500), q: rr(2, 7), when: rr(0, 0.03), pan, verb: 0.03 });
+  },
+  // squishing a blob, pitch follows the combo
+  splat(combo = 0, pan = 0) {
+    tone({ freq: 200 * st(Math.min(24, penta(combo))), slide: 2.2, d: 0.06, vol: 0.28, pan });
+    hiss({ d: 0.07, vol: 0.18, freq: 900, sweep: 0.4, q: 1, pan });
+    tick(0.08, 4500, 'sfx', 0, pan);
+    tone({ freq: 90, d: 0.06, vol: 0.2, pan, verb: 0.05 });
+  },
+  jackpot() {
+    for (let i = 0; i < 12; i++) bell({ freq: 988 * st(penta(i % 8)), ratio: 2, index: 1.2, d: 0.18, vol: 0.06, when: i * 0.05, pan: (i % 2 ? 0.5 : -0.5), verb: 0.3 });
+    tone({ freq: 55, d: 1, vol: 0.4, when: 0.6, verb: 0.1, hum: 0 });
+    setTimeout(() => sfx.reveal(3), 600);
   },
   // placing a stone while drawing a line
   place(i = 0) {

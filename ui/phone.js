@@ -16,7 +16,9 @@ const $ = (s, r = document) => r.querySelector(s);
 const TILE = {
   poplab: '#ff5a1f', domino: '#7d6bff', sandbox: '#e8b04a', glowdraw: '#ff2e88', rhythm: '#2ec4b6',
   slicer: '#c6f432', fidget: '#ff8f3a', synth: '#9b5cff', zen: '#3fb6ff', videostim: '#ff3b3b',
+  fabrik: '#ffb81f', lootbox: '#b25cff', whack: '#ff2e88', chain: '#2ec4b6', soap: '#f7b2c4',
 };
+const NEW = ['fabrik', 'lootbox', 'whack', 'chain', 'soap'];
 const SOFT = ['poplab', 'sandbox', 'glowdraw', 'slicer', 'rhythm', 'synth', 'fidget', 'domino', 'zen'];
 const SYS = ['achievements', 'shop', 'settings', 'taskmgr', 'calc', 'trash', 'readme', 'runaway'];
 
@@ -63,6 +65,8 @@ function renderHome() {
       <button class="ph-hero is-feed" data-app="videostim">${icon('video')}<span><b>${tr('Brainrot-Feed', 'Brainrot feed')}</b><small>${tr('Seife, Runner, Plinko. Alles gleichzeitig.', 'Soap, runner, plinko. All at once.')}</small></span></button>
       <button class="ph-hero is-ovl" data-app="overload">${icon('bolt')}<span><b>OVERLOAD</b><small>${tr('Nicht drücken.', 'Do not press.')}</small></span></button>
     </div>
+    <h2 class="ph-h">${tr('Neu und laut', 'New and loud')}</h2>
+    <div class="ph-grid is-new">${NEW.map((id) => tile(id)).join('')}</div>
     <h2 class="ph-h">${tr('Zum Drücken', 'For pressing')}</h2>
     <div class="ph-grid">${SOFT.map((id) => tile(id)).join('')}</div>
     <h2 class="ph-h">${tr('System und Kram', 'System and stuff')}</h2>

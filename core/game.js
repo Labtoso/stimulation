@@ -39,6 +39,13 @@ const ACH = {
   quest_all: { de: 'Fleißbienchen', en: 'Busy bee', dd: 'Alle Tagesquests erledigt.', ed: 'All daily quests done.', xp: 60 },
   mascot_poke: { de: 'Lass ihn in Ruhe', en: 'Leave him alone', dd: 'Das Maskottchen 20 mal angestupst.', ed: 'Poked the mascot 20 times.', xp: 25 },
   night_owl: { de: 'Nachteule', en: 'Night owl', dd: 'Zwischen 2 und 5 Uhr hier gewesen.', ed: 'Visited between 2 and 5 am.', xp: 30 },
+  fabrik_1m: { de: 'Großindustrie', en: 'Heavy industry', dd: 'Eine Million mg Dopamin produziert.', ed: 'Produced a million mg of dopamine.', xp: 100 },
+  whack_150: { de: 'Blob-Vernichter', en: 'Blob crusher', dd: '150 Punkte in Hau drauf.', ed: '150 points in Squash It.', xp: 80 },
+  chain_all: { de: 'Keiner entkommt', en: 'Nobody escapes', dd: 'In der Kettenreaktion alle Bälle erwischt.', ed: 'Caught every ball in Chain Reaction.', xp: 60 },
+  chain_15: { de: 'Kettenhund', en: 'Chain master', dd: 'Level 15 der Kettenreaktion geschafft.', ed: 'Beat level 15 of Chain Reaction.', xp: 120 },
+  soap_100: { de: 'Seifenoper', en: 'Soap opera', dd: '100 Scheiben Seife geschnitten.', ed: 'Cut 100 slices of soap.', xp: 60 },
+  legendary: { de: 'Goldader', en: 'Gold vein', dd: 'Etwas Legendäres gezogen.', ed: 'Got something legendary.', xp: 80 },
+  fabrik_wash: { de: 'Frisch gewaschen', en: 'Freshly washed', dd: 'Das Gehirn zum ersten Mal gewaschen.', ed: 'Washed the brain for the first time.', xp: 100 },
   all_soft: { de: 'Vollkommen befriedigt', en: 'Fully satisfied', dd: 'Jede sanfte App mindestens einmal geöffnet.', ed: 'Opened every soft app at least once.', xp: 120 },
 };
 
@@ -172,6 +179,10 @@ const QUEST_POOL = [
   { id: 'synth', stat: 'synth_notes', n: 120, de: 'Spiel 120 Töne', en: 'Play 120 notes' },
   { id: 'zen', stat: 'zen_drops', n: 50, de: '50 Tropfen in den Teich', en: '50 drops into the pond' },
   { id: 'windows', stat: 'windows_closed', n: 15, de: 'Schließ 15 Fenster', en: 'Close 15 windows' },
+  { id: 'whack', stat: 'whack', n: 60, de: 'Zerquetsch 60 Blobs', en: 'Squash 60 blobs' },
+  { id: 'chain', stat: 'chain_pops', n: 120, de: '120 Bälle in Kettenreaktionen', en: '120 balls in chain reactions' },
+  { id: 'soap', stat: 'soap_slices', n: 30, de: 'Schneid 30 Scheiben Seife', en: 'Cut 30 slices of soap' },
+  { id: 'fabrik', stat: 'fabrik_taps', n: 400, de: 'Tipp 400 mal aufs Gehirn', en: 'Tap the brain 400 times' },
   { id: 'overload', stat: 'overload_clicks', n: 300, de: '300 Klicks im Overload', en: '300 clicks in Overload' },
 ];
 

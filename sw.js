@@ -1,12 +1,15 @@
 // Offline cache. Bump VERSION when files change so clients pick up the new build.
-const VERSION = 'stimos-7';
+const VERSION = 'stimos-9';
 const FILES = [
   './',
   'apps/achievements.js',
   'apps/calc.js',
+  'apps/chain.js',
   'apps/domino.js',
+  'apps/fabrik.js',
   'apps/fidget.js',
   'apps/glowdraw.js',
+  'apps/lootbox.js',
   'apps/overload-games.js',
   'apps/overload.js',
   'apps/poplab.js',
@@ -17,12 +20,14 @@ const FILES = [
   'apps/settings.js',
   'apps/shop.js',
   'apps/slicer.js',
+  'apps/soap.js',
   'apps/synth.js',
   'apps/taskmgr.js',
   'apps/trash.js',
   'apps/videostim.js',
   'apps/videostim-scenes.js',
   'apps/videos.js',
+  'apps/whack.js',
   'apps/zen.js',
   'assets/fonts/bricolage.woff2',
   'assets/fonts/jbmono-400.woff2',

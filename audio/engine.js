@@ -128,7 +128,7 @@ export function unlockAudio() {
   const conv = ctx.createConvolver();
   conv.buffer = makeImpulse();
   const wet = ctx.createGain();
-  wet.gain.value = 0.32;
+  wet.gain.value = 0.22;
   verbIn.connect(pre).connect(hp).connect(conv).connect(wet).connect(master);
 
   noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
