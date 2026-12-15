@@ -14,7 +14,7 @@ import { setHysteria } from '../ui/mascot.js';
 import { setBgBoost } from '../ui/background.js';
 import { setExtraCursors } from '../ui/cursor.js';
 import { fakeError, fakeBsod } from '../ui/errors.js';
-import { openWindow, allWindows, closeWindow } from '../core/wm.js';
+import { openWindow, allWindows, closeWindow, isMobile } from '../core/wm.js';
 import { unlock, addXP, addKicks, stat } from '../core/game.js';
 import { icon } from '../assets/icons.js';
 import { clickAll, roulette, endlessZoom, spamPop } from './overload-games.js';
@@ -174,7 +174,7 @@ export default {
       fx.onBeat(n);
       if (level >= 9 && n % 2 === 0) bus.emit('overload:shout');
       // windows that multiply
-      if (level >= 7 && n % 8 === 0 && spamWins.length < (level - 5) * 2 && !mild) spawnSpamWindow();
+      if (level >= 7 && n % 8 === 0 && spamWins.length < (level - 5) * 2 && !mild && !isMobile()) spawnSpamWindow();
       if (level >= 8 && n % 16 === 8 && !mild) fakeError(errRoot);
     }
     function onBar(bar) {

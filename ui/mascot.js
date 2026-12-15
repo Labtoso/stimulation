@@ -4,6 +4,7 @@ import { tr, rand } from '../core/i18n.js';
 import { sfx } from '../audio/sfx.js';
 import { unlock, stat } from '../core/game.js';
 import { Spring, juice, reducedMotion } from '../fx/juice.js';
+import { allWindows, isMobile } from '../core/wm.js';
 import { burst } from '../fx/particles.js';
 
 // Zappel: a jittery one-eyed blob with an antenna. Comments on everything,
@@ -220,6 +221,10 @@ export function initMascot() {
   addEventListener('keydown', onAction);
 
   bus.on('settings', ({ key, value }) => { if (key === 'mascot') root().classList.toggle('is-hidden', !value); });
+  // On phones apps are fullscreen, so Zappel ducks down and only peeks out.
+  const tuck = () => root().classList.toggle('is-tucked', isMobile() && allWindows().some((w) => !w.minimized));
+  for (const ev of ['window:open', 'window:close', 'window:minimize', 'window:restore']) bus.on(ev, () => setTimeout(tuck, 50));
+  addEventListener('resize', tuck);
   bus.on('app:open', ({ app }) => {
     const list = SAY.open[app.id];
     lean.v += 30;

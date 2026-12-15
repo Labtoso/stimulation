@@ -3,7 +3,7 @@ import { state, setSetting, save } from '../core/store.js';
 import { tr } from '../core/i18n.js';
 import { registry, launch, appTitle, getApp } from '../core/apps.js';
 import { allWindows, restoreWindow, minimizeWindow, isMobile, focusedWindow, closeWindow, cycleFocus } from '../core/wm.js';
-import { xpForLevel, bumpCombo, unlock } from '../core/game.js';
+import { xpForLevel, bumpCombo, unlock, stat } from '../core/game.js';
 import { icon } from '../assets/icons.js';
 import { sfx } from '../audio/sfx.js';
 import { haptic, juice } from '../fx/juice.js';
@@ -52,11 +52,11 @@ function toast({ kind = 'info', title = '', text = '', sub = '', icon: ic = 'bel
   el.addEventListener('click', () => dismiss());
   const host = $('#toasts');
   host.prepend(el);
-  while (host.children.length > 4) host.lastChild.remove();
+  while (host.children.length > (isMobile() ? 1 : 4)) host.lastChild.remove();
   $('#sr-live').textContent = `${title}: ${text}`;
   let gone = false;
   const dismiss = () => { if (gone) return; gone = true; el.classList.add('is-out'); setTimeout(() => el.remove(), 260); };
-  setTimeout(dismiss, duration);
+  setTimeout(dismiss, isMobile() ? Math.min(duration, 2600) : duration);
 }
 bus.on('toast', toast);
 
@@ -409,6 +409,7 @@ export function initShell() {
 
   addEventListener('keydown', (e) => {
     konamiKey(e.key);
+    if (e.key === 'Escape') { closeStart(); toggleNotif(false); $('#switcher').hidden = true; }
     if (e.key === 'Meta' || (e.ctrlKey && e.key === ' ')) { e.preventDefault(); toggleStart(); }
     if (e.altKey && (e.key === '`' || e.key === 'Tab' || e.key === '^')) { e.preventDefault(); cycleFocus(); }
   });
@@ -417,7 +418,7 @@ export function initShell() {
   bus.on('kicks', () => { renderStats(); bumpEl($('#tb-kicks')); });
   bus.on('levelup', renderStats);
   bus.on('window:open', renderDock);
-  bus.on('window:close', () => { renderDock(); });
+  bus.on('window:close', () => { renderDock(); stat('windows_closed'); });
   bus.on('shop:buy', () => { renderDesktop(); });
   bus.on('settings', ({ key }) => { if (key === 'muted') renderVol(); });
   bus.on('bg:ripple', () => {});
