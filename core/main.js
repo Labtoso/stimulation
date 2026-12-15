@@ -59,7 +59,7 @@ async function start() {
     state.firstRun = false;
     save();
     mascotFirstVisit();
-    setTimeout(() => launch('readme'), 700);
+    if (!params.get('app')) setTimeout(() => launch('readme'), 700);
   }
   const app = params.get('app');
   if (app) launch(app);
