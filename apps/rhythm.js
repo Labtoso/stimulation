@@ -1,4 +1,5 @@
 import { makeCanvas } from '../core/apps.js';
+import { colors } from '../core/colors.js';
 import { tr } from '../core/i18n.js';
 import { sfx } from '../audio/sfx.js';
 import { getCtx, audioReady } from '../audio/engine.js';
@@ -157,12 +158,11 @@ export default {
 
     ctx.loop((dt) => {
       const c = v.ctx;
-      const cs = getComputedStyle(document.body);
-      const accent = cs.getPropertyValue('--accent').trim();
-      const accent2 = cs.getPropertyValue('--accent-2').trim();
+      const accent = colors['accent'];
+      const accent2 = colors['accent-2'];
       const j = Math.min(1.5, juice());
       pulse = Math.max(0, pulse - dt * 3);
-      c.fillStyle = cs.getPropertyValue('--bg-2').trim();
+      c.fillStyle = colors['bg-2'];
       c.fillRect(0, 0, v.w, v.h);
       const lw = v.w / 4;
       const hitY = v.h - 90;
@@ -184,10 +184,10 @@ export default {
       c.lineWidth = 3 + pulse * 5 * j;
       c.beginPath(); c.moveTo(0, hitY); c.lineTo(v.w, hitY); c.stroke();
       for (let i = 0; i < 4; i++) {
-        c.strokeStyle = cs.getPropertyValue('--line-2').trim();
+        c.strokeStyle = colors['line-2'];
         c.lineWidth = 2;
         c.beginPath(); c.arc((i + 0.5) * lw, hitY, 20 + laneFlash[i] * 6, 0, 6.3); c.stroke();
-        c.fillStyle = cs.getPropertyValue('--muted').trim();
+        c.fillStyle = colors['muted'];
         c.font = '600 12px "JB Mono", monospace';
         c.textAlign = 'center';
         c.fillText(KEYS[i].toUpperCase(), (i + 0.5) * lw, hitY + 44);
@@ -219,7 +219,7 @@ export default {
         jd.life -= dt;
         if (jd.life <= 0) { judge.splice(i, 1); continue; }
         c.globalAlpha = Math.min(1, jd.life * 2);
-        c.fillStyle = jd.perfect ? accent : jd.text === 'MIST' ? '#ff3b2f' : cs.getPropertyValue('--text').trim();
+        c.fillStyle = jd.perfect ? accent : jd.text === 'MIST' ? '#ff3b2f' : colors['text'];
         c.font = `800 ${jd.perfect ? 18 : 14}px Bricolage, sans-serif`;
         c.textAlign = 'center';
         const label = jd.text === 'PERFEKT' ? tr('PERFEKT', 'PERFECT') : jd.text === 'GUT' ? tr('GUT', 'GOOD') : tr('MIST', 'MISS');

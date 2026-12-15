@@ -1,4 +1,5 @@
 import { makeCanvas } from '../core/apps.js';
+import { colors } from '../core/colors.js';
 import { tr } from '../core/i18n.js';
 import { sfx } from '../audio/sfx.js';
 import { stat, unlock, addXP } from '../core/game.js';
@@ -221,7 +222,7 @@ export default {
       c.imageSmoothingEnabled = false;
       c.drawImage(off, 0, 0, W * CELL, H * CELL);
       if (pointer) {
-        c.strokeStyle = getComputedStyle(document.body).getPropertyValue('--accent').trim();
+        c.strokeStyle = colors['accent'];
         c.lineWidth = 1.5;
         c.beginPath(); c.arc(pointer.x, pointer.y, brush * CELL, 0, 6.3); c.stroke();
       }

@@ -1,4 +1,5 @@
 import { makeCanvas } from '../core/apps.js';
+import { colors } from '../core/colors.js';
 import { tr } from '../core/i18n.js';
 import { sfx } from '../audio/sfx.js';
 import { burst } from '../fx/particles.js';
@@ -163,16 +164,15 @@ export default {
 
     function draw() {
       const c = v.ctx;
-      const cs = getComputedStyle(document.body);
       c.setTransform(v.dpr, 0, 0, v.dpr, 0, 0);
-      c.fillStyle = cs.getPropertyValue('--bg-2').trim();
+      c.fillStyle = colors['bg-2'];
       c.fillRect(0, 0, v.w, v.h);
       c.save();
       c.translate(v.w / 2, v.h / 2);
       c.scale(cam.z, cam.z);
       c.translate(-cam.x, -cam.y);
       // floor dots
-      c.fillStyle = cs.getPropertyValue('--line').trim();
+      c.fillStyle = colors['line'];
       const step = 40;
       const x0 = Math.floor((cam.x - v.w / cam.z) / step) * step, y0 = Math.floor((cam.y - v.h / cam.z) / step) * step;
       for (let x = x0; x < cam.x + v.w / cam.z; x += step) for (let y = y0; y < cam.y + v.h / cam.z; y += step) c.fillRect(x, y, 2, 2);
@@ -193,7 +193,7 @@ export default {
         c.fillStyle = 'rgba(19,17,14,.75)';
         if (fall > 0.6) { c.beginPath(); c.arc(-T / 2 + len * 0.3, 0, 1.6, 0, 6.3); c.arc(-T / 2 + len * 0.7, 0, 1.6, 0, 6.3); c.fill(); c.fillRect(-T / 2 + len / 2 - 0.5, -W / 2 + 1, 1, W - 2); }
         if (s.falling && !s.done && j > 0.5) {
-          c.strokeStyle = cs.getPropertyValue('--accent').trim();
+          c.strokeStyle = colors['accent'];
           c.globalAlpha = 0.5;
           c.strokeRect(-T / 2 - 2, -W / 2 - 2, len + 4, W + 4);
           c.globalAlpha = 1;
@@ -203,7 +203,7 @@ export default {
       if (!running && stones.length) {
         const f = stones.find((s) => !s.falling);
         if (f) {
-          c.strokeStyle = cs.getPropertyValue('--accent-2').trim();
+          c.strokeStyle = colors['accent-2'];
           c.lineWidth = 2;
           c.beginPath(); c.arc(f.x, f.y, 14 + Math.sin(performance.now() / 200) * 2, 0, 6.3); c.stroke();
         }

@@ -1,4 +1,5 @@
 import { tr } from '../core/i18n.js';
+import { colors } from '../core/colors.js';
 import { sfx } from '../audio/sfx.js';
 import { burst } from '../fx/particles.js';
 import { haptic, juice } from '../fx/juice.js';
@@ -181,7 +182,6 @@ export default {
       if (toothAcc >= 1) { toothAcc -= Math.floor(toothAcc); sfx.gear(Math.min(1, Math.abs(gvel) / 8)); }
       const W = gc.width, H = gc.height;
       g2.clearRect(0, 0, W, H);
-      const cs = getComputedStyle(document.body);
       gears.forEach((g, i) => {
         const x = g.x * W, y = g.y * H, r = g.r * 2 * Math.min(1, W / 520);
         g2.save(); g2.translate(x, y); g2.rotate(g.a);
@@ -193,9 +193,9 @@ export default {
           g2.lineTo(Math.cos(a1) * rr, Math.sin(a1) * rr);
         }
         g2.closePath();
-        g2.fillStyle = i === 0 ? cs.getPropertyValue('--accent').trim() : i === 1 ? cs.getPropertyValue('--accent-2').trim() : cs.getPropertyValue('--text').trim();
+        g2.fillStyle = i === 0 ? colors['accent'] : i === 1 ? colors['accent-2'] : colors['text'];
         g2.fill();
-        g2.fillStyle = cs.getPropertyValue('--surface').trim();
+        g2.fillStyle = colors['surface'];
         g2.beginPath(); g2.arc(0, 0, r * 0.32, 0, 6.3); g2.fill();
         g2.fillRect(-r * 0.06, -r * 0.7, r * 0.12, r * 0.4);
         g2.restore();

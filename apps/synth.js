@@ -1,4 +1,5 @@
 import { tr } from '../core/i18n.js';
+import { colors } from '../core/colors.js';
 import { sfx } from '../audio/sfx.js';
 import { inst, sequencer, note } from '../audio/music.js';
 import { getAnalyser, audioReady, getCtx } from '../audio/engine.js';
@@ -136,7 +137,7 @@ export default {
       an.getByteFrequencyData(data);
       const n = 64;
       const bw = W / n;
-      const accent = getComputedStyle(document.body).getPropertyValue('--accent').trim();
+      const accent = colors['accent'];
       vctx.fillStyle = accent;
       for (let i = 0; i < n; i++) {
         const vv = data[Math.floor(i * 1.6)] / 255;

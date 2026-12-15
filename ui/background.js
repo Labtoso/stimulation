@@ -1,6 +1,7 @@
 import { juice, quality, reducedMotion } from '../fx/juice.js';
 import { state } from '../core/store.js';
 import { bus } from '../core/bus.js';
+import { allWindows, isMobile } from '../core/wm.js';
 
 // Living desktop: slow drifting outlines that shy away from the pointer and
 // lean with the phone when gyro is enabled. Tapping empty desktop sends a ripple.
@@ -44,7 +45,7 @@ export function initBackground(el) {
   canvas = el;
   ctx = canvas.getContext('2d');
   const resize = () => {
-    dpr = Math.min(2, devicePixelRatio || 1);
+    dpr = 1;
     w = innerWidth; h = innerHeight;
     canvas.width = w * dpr; canvas.height = h * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -98,7 +99,9 @@ let last = 0;
 function loop(t) {
   const dt = Math.min(0.05, (t - (last || t)) / 1000);
   last = t;
-  if (document.visibilityState === 'visible') {
+  // Skip drawing while the wallpaper is fully covered (fullscreen app, maximized window).
+  const covered = allWindows().some((w) => !w.minimized && (w.maximized || isMobile()));
+  if (document.visibilityState === 'visible' && !covered) {
     const j = reducedMotion.matches ? 0.15 : Math.max(0.1, juice());
     const speed = (1 + bgBoost * 6) * j;
     ctx.fillStyle = colors.bg;

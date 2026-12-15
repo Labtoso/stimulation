@@ -1,4 +1,5 @@
 import { makeCanvas } from '../core/apps.js';
+import { colors } from '../core/colors.js';
 import { tr } from '../core/i18n.js';
 import { sfx } from '../audio/sfx.js';
 import { burst, floatText } from '../fx/particles.js';
@@ -56,7 +57,7 @@ export default {
       const pan = (b.x / v.w) * 2 - 1;
       sfx.pop(combo, pan * 0.7);
       haptic(combo % 10 === 0 ? 'combo' : 'pop');
-      const accent = getComputedStyle(document.body).getPropertyValue('--accent').trim();
+      const accent = colors['accent'];
       burst(gx, gy, { count: b.golden ? 30 : 9, speed: 180 + combo * 6, life: 0.45, size: 3, colors: b.golden ? ['#ffd34d', '#fff1b8'] : b.bomb ? ['#ff5a1f', '#ffb38f'] : [accent, '#f1eadb'] });
       if (combo > 4 && combo % 5 === 0) floatText(gx, gy - 10, `x${combo}`);
       const n = stat('pop');
@@ -109,9 +110,8 @@ export default {
 
     ctx.loop((dt, t) => {
       const c = v.ctx;
-      const cs = getComputedStyle(document.body);
-      const accent = cs.getPropertyValue('--accent').trim();
-      c.fillStyle = cs.getPropertyValue('--surface').trim();
+      const accent = colors['accent'];
+      c.fillStyle = colors['surface'];
       c.fillRect(0, 0, v.w, v.h);
       const j = Math.min(1.5, juice());
       for (const b of bubbles) {
@@ -122,7 +122,7 @@ export default {
         const r = b.r * Math.max(0.2, scale);
         if (b.popped) {
           // flattened plastic remains
-          c.strokeStyle = cs.getPropertyValue('--line').trim();
+          c.strokeStyle = colors['line'];
           c.lineWidth = 1.5;
           c.beginPath();
           c.ellipse(b.x, b.y + 2, r * 0.8, r * 0.35, 0, 0, Math.PI * 2);

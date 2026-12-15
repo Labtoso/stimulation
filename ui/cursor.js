@@ -8,6 +8,8 @@ const pts = [];
 const mouse = { x: -100, y: -100, down: false, seen: false };
 let running = false;
 let extra = [];
+const colors = { accent: '#d7ff3a', accent2: '#ff5a1f' };
+function readColors() { const cs = getComputedStyle(document.body); colors.accent = cs.getPropertyValue('--accent').trim(); colors.accent2 = cs.getPropertyValue('--accent-2').trim(); }
 
 export function setExtraCursors(list) { extra = list; kick(); }
 
@@ -26,7 +28,7 @@ export function initCursor(el) {
   canvas = el;
   ctx = canvas.getContext('2d');
   const resize = () => {
-    dpr = Math.min(2, devicePixelRatio || 1);
+    dpr = Math.min(1.5, devicePixelRatio || 1);
     w = innerWidth; h = innerHeight;
     canvas.width = w * dpr; canvas.height = h * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -44,6 +46,8 @@ export function initCursor(el) {
   addEventListener('pointerup', () => { mouse.down = false; });
   bus.on('settings', ({ key }) => { if (key === 'cursor') applyBodyClass(); });
   bus.on('shop:buy', applyBodyClass);
+  bus.on('theme', () => setTimeout(readColors, 30));
+  readColors();
   applyBodyClass();
 }
 
@@ -56,8 +60,7 @@ function loop(t) {
   ctx.clearRect(0, 0, w, h);
   const s = style();
   const j = Math.min(1.5, juice());
-  const accent = getComputedStyle(document.body).getPropertyValue('--accent').trim();
-  const accent2 = getComputedStyle(document.body).getPropertyValue('--accent-2').trim();
+  const { accent, accent2 } = colors;
   for (const p of pts) p.life -= dt * (s === 'comet' ? 1.6 : 3.2);
   while (pts.length && pts[0].life <= 0) pts.shift();
 

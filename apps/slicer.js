@@ -1,4 +1,5 @@
 import { makeCanvas } from '../core/apps.js';
+import { colors } from '../core/colors.js';
 import { tr } from '../core/i18n.js';
 import { sfx } from '../audio/sfx.js';
 import { burst, floatText } from '../fx/particles.js';
@@ -147,8 +148,7 @@ export default {
         if (o.y > v.h + 120 || o.life <= 0) objs.splice(i, 1);
       }
       const c = v.ctx;
-      const cs = getComputedStyle(document.body);
-      c.fillStyle = cs.getPropertyValue('--bg-2').trim();
+      c.fillStyle = colors['bg-2'];
       c.fillRect(0, 0, v.w, v.h);
       if (slow > 0) {
         c.fillStyle = `rgba(215,255,58,${(slow / 0.35) * 0.05 * Math.min(1, juice())})`;

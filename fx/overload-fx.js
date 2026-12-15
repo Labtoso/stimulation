@@ -29,6 +29,23 @@ export const EFFECTS = [
   { id: 'flash', min: 9, de: 'Blitze (gedrosselt)', en: 'Flashes (throttled)' },
 ];
 
+// Emoji text is slow to rasterize, so each glyph is drawn once into a sprite.
+const sprites = new Map();
+function sprite(g) {
+  let c = sprites.get(g);
+  if (!c) {
+    c = document.createElement('canvas');
+    c.width = c.height = 72;
+    const x = c.getContext('2d');
+    x.font = '56px system-ui, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
+    x.textAlign = 'center';
+    x.textBaseline = 'middle';
+    x.fillText(g, 36, 40);
+    sprites.set(g, c);
+  }
+  return c;
+}
+
 export function createOverloadFX(desk, opts = {}) {
   const canvas = document.createElement('canvas');
   canvas.className = 'ovl-layer';
@@ -104,6 +121,8 @@ export function createOverloadFX(desk, opts = {}) {
     ctx.fillRect(0, 0, w, h);
     ctx.globalAlpha = 1;
     const cx = w / 2, cy = h / 2;
+    const wv = on('wave') ? (4 + L * 3) * j : 0;
+    const warpX = (x, y) => (wv ? x + Math.sin(y * 0.018 + st.t * 5) * wv : x);
 
     if (on('tunnel')) {
       ctx.lineWidth = 3;
@@ -116,7 +135,7 @@ export function createOverloadFX(desk, opts = {}) {
         ctx.strokeStyle = r.c;
         ctx.globalAlpha = Math.min(1, (2.2 - r.z) * 0.8);
         ctx.beginPath();
-        for (let k = 0; k <= r.sides; k++) { const a = r.rot + (k / r.sides) * Math.PI * 2; const x = cx + Math.cos(a) * R, y = cy + Math.sin(a) * R; k ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+        for (let k = 0; k <= r.sides; k++) { const a = r.rot + (k / r.sides) * Math.PI * 2; const y = cy + Math.sin(a) * R, x = warpX(cx + Math.cos(a) * R, y); k ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
         ctx.stroke();
       }
       ctx.globalAlpha = 1;
@@ -146,7 +165,7 @@ export function createOverloadFX(desk, opts = {}) {
     }
 
     if (on('storm')) {
-      const want = Math.round((40 + L * 40) * quality.level * j);
+      const want = Math.round((30 + L * 26) * quality.level * Math.min(1.2, j));
       while (st.streaks.length < want) spawnStreak();
       ctx.lineCap = 'round';
       for (let i = st.streaks.length - 1; i >= 0; i--) {
@@ -158,15 +177,13 @@ export function createOverloadFX(desk, opts = {}) {
         if (s.r > Math.max(w, h)) { st.streaks.splice(i, 1); continue; }
         ctx.strokeStyle = s.c;
         ctx.lineWidth = s.wd * (1 + s.r / 600);
-        ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(warpX(x0, y0), y0); ctx.lineTo(warpX(x1, y1), y1); ctx.stroke();
       }
     }
 
     if (on('glyphs')) {
-      const want = Math.round((L - 3) * 10 * quality.level);
+      const want = Math.round((L - 3) * 6 * quality.level);
       if (st.glyphs.length < want && Math.random() < 0.6) spawnGlyph();
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
       for (let i = st.glyphs.length - 1; i >= 0; i--) {
         const g = st.glyphs[i];
         g.x += g.vx * dt; g.y += g.vy * dt; g.rot += g.vr * dt;
@@ -175,22 +192,13 @@ export function createOverloadFX(desk, opts = {}) {
         ctx.save();
         ctx.translate(g.x, g.y);
         ctx.rotate(g.rot);
-        const sc = 1 + st.beatPulse * 0.35;
-        ctx.font = `${g.s * sc}px system-ui, "Apple Color Emoji", "Segoe UI Emoji", sans-serif`;
-        ctx.fillText(g.g, 0, 0);
+        const sz = g.s * (1 + st.beatPulse * 0.35);
+        ctx.drawImage(sprite(g.g), -sz / 2, -sz / 2, sz, sz);
         ctx.restore();
       }
     }
 
     // post effects on the layer itself
-    if (on('wave') && quality.level > 0.45) {
-      const band = 10;
-      const amp = (4 + L * 2) * j;
-      for (let y = 0; y < h; y += band) {
-        const off = Math.sin(y * 0.02 + st.t * 6) * amp;
-        ctx.drawImage(canvas, 0, y * dpr, canvas.width, band * dpr, off, y, w, band);
-      }
-    }
     if (on('rgb') && quality.level > 0.45) {
       const o = (2 + L * 0.8 + st.beatPulse * 6) * j;
       // ghost copies, no additive blending: brightness never accumulates
@@ -207,7 +215,7 @@ export function createOverloadFX(desk, opts = {}) {
         ctx.drawImage(canvas, 0, gy * dpr, canvas.width, gh * dpr, gx, gy, w, gh);
       }
     }
-    if (on('sort') && quality.level > 0.5 && Math.floor(st.t * 20) % 2 === 0) {
+    if (on('sort') && quality.level > 0.5 && (st.sortTick = (st.sortTick || 0) + 1) % 4 === 0) {
       const by = (Math.sin(st.t * 0.8) * 0.5 + 0.5) * (h - h / 4);
       sctx.drawImage(canvas, 0, by * dpr, canvas.width, (h / 4) * dpr, 0, 0, 160, 90);
       const img = sctx.getImageData(0, 0, 160, 90);
@@ -244,12 +252,9 @@ export function createOverloadFX(desk, opts = {}) {
     // desktop transforms
     const zoom = on('zoom') ? 1 + st.beatPulse * 0.012 * L * j : 1;
     desk.style.scale = String(zoom);
-    desk.style.rotate = on('wave') ? `${Math.sin(st.t * 1.3) * 0.25 * (L - 5) * j}deg` : '';
-    if (on('hue') && quality.level > 0.6 && L >= 6) desk.style.setProperty('--ovl-filter', `hue-rotate(${Math.sin(st.t * 0.5) * 25 * (L - 5)}deg) saturate(${1 + L * 0.04})`);
-    else desk.style.removeProperty('--ovl-filter');
   }
 
-  return {
+  const api = {
     st,
     canvas,
     onBeat,
@@ -267,4 +272,6 @@ export function createOverloadFX(desk, opts = {}) {
     },
     iconSvg: icon,
   };
+  if (location.search.includes('fxdebug')) window.__ovl = api;
+  return api;
 }
