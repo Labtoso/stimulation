@@ -1,5 +1,5 @@
 // Offline cache. Bump VERSION when files change so clients pick up the new build.
-const VERSION = 'stimos-6';
+const VERSION = 'stimos-7';
 const FILES = [
   './',
   'apps/achievements.js',
@@ -76,7 +76,7 @@ self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
   e.respondWith(
-    fetch(req)
+    fetch(req, { cache: 'no-cache' })
       .then((res) => {
         if (res.ok) { const copy = res.clone(); caches.open(VERSION).then((c) => c.put(req, copy)); }
         return res;

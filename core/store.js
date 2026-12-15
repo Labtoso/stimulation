@@ -56,6 +56,7 @@ function load() {
 }
 
 export const state = load();
+state.video ||= { consent: null, bad: [], sound: false };
 
 let saveTimer = 0;
 export function save() {
