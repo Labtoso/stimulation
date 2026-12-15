@@ -31,6 +31,7 @@ const P = {
   lock: '<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>',
   home: '<path d="M4 11l8-6.5 8 6.5"/><path d="M6.5 9.5V20h11V9.5"/>',
   apps: '<rect x="4" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.8"/>',
+  video: '<rect x="6.5" y="2.8" width="11" height="18.4" rx="2.4"/><path d="M10.5 9l4 3-4 3z"/>',
   play: '<path d="M7.5 5l11 7-11 7z"/>',
   stop: '<rect x="6.5" y="6.5" width="11" height="11" rx="2"/>',
   rec: '<circle cx="12" cy="12" r="6"/>',

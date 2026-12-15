@@ -16,6 +16,7 @@ export const registry = [
   { id: 'fidget', group: 'soft', icon: 'fidget', title: { de: 'Fidget Box', en: 'Fidget Box' }, size: [620, 520], load: () => import('../apps/fidget.js') },
   { id: 'synth', group: 'soft', icon: 'synth', title: { de: 'Synth-Pad', en: 'Synth Pad' }, size: [720, 500], load: () => import('../apps/synth.js') },
   { id: 'zen', group: 'soft', icon: 'zen', title: { de: 'Zen-Teich', en: 'Zen Pond' }, size: [640, 480], load: () => import('../apps/zen.js') },
+  { id: 'videostim', group: 'soft', icon: 'video', title: { de: 'Video Stimulation', en: 'Video Stimulation' }, size: [440, 700], load: () => import('../apps/videostim.js') },
   { id: 'overload', group: 'overload', icon: 'overload', title: { de: 'OVERLOAD', en: 'OVERLOAD' }, size: [720, 560], load: () => import('../apps/overload.js'), single: true },
   { id: 'achievements', group: 'system', icon: 'trophy', title: { de: 'Trophäen & Quests', en: 'Trophies & quests' }, size: [560, 560], load: () => import('../apps/achievements.js'), single: true },
   { id: 'shop', group: 'system', icon: 'shop', title: { de: 'Kick-Shop', en: 'Kick Shop' }, size: [560, 560], load: () => import('../apps/shop.js'), single: true },

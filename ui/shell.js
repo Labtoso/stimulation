@@ -141,7 +141,7 @@ function renderVol() {
 // ---------- desktop icons ----------
 function renderDesktop() {
   const ul = $('#desk-icons');
-  const order = ['poplab', 'domino', 'sandbox', 'glowdraw', 'rhythm', 'slicer', 'fidget', 'synth', 'zen', 'overload', 'achievements', 'shop', 'taskmgr', 'calc', 'trash', 'readme', 'settings', 'runaway'];
+  const order = ['poplab', 'domino', 'sandbox', 'glowdraw', 'rhythm', 'slicer', 'fidget', 'synth', 'zen', 'videostim', 'overload', 'achievements', 'shop', 'taskmgr', 'calc', 'trash', 'readme', 'settings', 'runaway'];
   ul.innerHTML = '';
   for (const id of order) {
     const a = getApp(id);
@@ -155,7 +155,7 @@ function renderDesktop() {
 }
 
 // ---------- dock ----------
-const dockPinned = ['poplab', 'sandbox', 'glowdraw', 'rhythm', 'synth', 'zen', 'overload', 'settings'];
+const dockPinned = ['poplab', 'sandbox', 'glowdraw', 'rhythm', 'synth', 'zen', 'videostim', 'overload', 'settings'];
 function renderDock() {
   $('#dock-start').innerHTML = icon('logo');
   $('#dock-start').setAttribute('aria-label', tr('Startmenü', 'Start menu'));
