@@ -31,21 +31,58 @@ function tick(now) {
 }
 requestAnimationFrame(tick);
 
+// Android: navigator.vibrate. Many motors ignore pulses under ~20 ms, so every
+// pulse gets a floor. iPhone has no vibrate API; Safari (iOS 17.4+) does give a
+// haptic tick when a native <input type="checkbox" switch> is toggled, so we keep
+// a hidden one around and click it for each pulse.
 const patterns = {
-  tap: [8],
-  click: [12],
-  pop: [18],
-  combo: [10, 30, 10],
-  heavy: [40],
-  levelup: [20, 40, 20, 40, 60],
-  meltdown: [80, 60, 120, 60, 200, 80, 300],
-  error: [60, 40, 60],
+  tap: [22],
+  click: [26],
+  pop: [32],
+  combo: [30, 40, 30],
+  heavy: [60],
+  levelup: [40, 50, 40, 50, 80],
+  meltdown: [90, 60, 140, 60, 220, 80, 320],
+  error: [70, 50, 70],
 };
 
+let iosSwitch = null;
+function iosTick() {
+  if (!iosSwitch) {
+    const label = document.createElement('label');
+    label.setAttribute('aria-hidden', 'true');
+    label.style.cssText = 'position:fixed;left:-100px;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none';
+    const input = document.createElement('input');
+    input.type = 'checkbox';
+    input.setAttribute('switch', '');
+    input.tabIndex = -1;
+    label.appendChild(input);
+    document.body.appendChild(label);
+    iosSwitch = label;
+  }
+  iosSwitch.click();
+}
+const canVibrate = typeof navigator.vibrate === 'function';
+let lastHaptic = 0;
+
 export function haptic(kind = 'tap') {
-  if (!state.settings.haptics || !navigator.vibrate) return;
+  if (!state.settings.haptics) return;
+  if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
+  const now = performance.now();
+  if (now - lastHaptic < 35) return;
+  lastHaptic = now;
   const p = patterns[kind] || patterns.tap;
-  try { navigator.vibrate(p.map((v) => Math.round(v * Math.min(1.4, Math.max(0.3, juice()))))); } catch { /* not allowed before gesture */ }
+  const k = Math.min(1.4, Math.max(0.8, juice()));
+  if (canVibrate) {
+    try { navigator.vibrate(p.map((v, i) => (i % 2 ? v : Math.max(20, Math.round(v * k))))); } catch { /* blocked before first gesture */ }
+    return;
+  }
+  // iOS fallback: one tick per pulse, spaced like the pattern
+  let t = 0;
+  p.forEach((v, i) => {
+    if (i % 2 === 0) setTimeout(iosTick, t);
+    t += v;
+  });
 }
 
 export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
