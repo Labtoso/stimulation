@@ -123,7 +123,7 @@ export default {
         });
       }
     });
-    if (state.settings.mascotVoice === undefined) state.settings.mascotVoice = true;
+    if (state.settings.mascotVoice === undefined) state.settings.mascotVoice = false;
     sw('#s-voice', 'mascotVoice');
     sw('#s-crt', 'crt');
     sw('#s-gyro', 'gyro', false, async (on) => {

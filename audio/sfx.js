@@ -14,8 +14,10 @@ const rr = (a, b) => a + Math.random() * (b - a);
 const jit = (x, amt) => x * (1 + (Math.random() * 2 - 1) * amt);
 
 let lastHover = 0;
+let SCALE = 1;
+export const voiceCount = () => voices;
 let voices = 0;
-const MAX_VOICES = 64;
+const MAX_VOICES = 40;
 
 // how much each bus sends to the room, and how much pitch wobble it gets by default
 const SEND = { sfx: 0.1, ui: 0.03, music: 0.08, overload: 0.04, ambient: 0.3 };
@@ -63,6 +65,7 @@ export function tone({ freq = 440, type = 'sine', a = 0.004, d = 0.15, vol = 0.3
   if (!can() || !ok(freq, when, vol)) return;
   const ctx = getCtx();
   const t = ctx.currentTime + when;
+  vol *= SCALE;
   const h = hum ?? HUM[bus] ?? 0;
   if (h) { freq = jit(freq, h); vol = jit(vol, h * 6); }
   const o = ctx.createOscillator();
@@ -93,6 +96,7 @@ export function tone({ freq = 440, type = 'sine', a = 0.004, d = 0.15, vol = 0.3
 
 export function hiss({ a = 0.002, d = 0.1, vol = 0.2, bus = 'sfx', when = 0, type = 'bandpass', freq = 2000, q = 1, sweep = 0, rate = 1, pan = 0, verb }) {
   if (!can() || !ok(freq, when, vol)) return;
+  vol *= SCALE;
   const ctx = getCtx();
   const t = ctx.currentTime + when;
   const s = ctx.createBufferSource();
@@ -114,6 +118,7 @@ export function hiss({ a = 0.002, d = 0.1, vol = 0.2, bus = 'sfx', when = 0, typ
 // Two-operator FM: glassy bells, coins, sparkles.
 export function bell({ freq = 880, ratio = 3.5, index = 2, d = 0.6, vol = 0.12, bus = 'sfx', when = 0, pan = 0, verb, a = 0.002 }) {
   if (!can() || !ok(freq, when, vol)) return;
+  vol *= SCALE;
   const ctx = getCtx();
   const t = ctx.currentTime + when;
   const car = ctx.createOscillator();
@@ -414,5 +419,51 @@ export const sfx = {
     tone({ freq: 440 * st(n), type: 'square', d: 0.05, vol: vol * 1.8, filter: 2800, fenv: 2, bus });
   },
 };
+
+// ---------------------------------------------------------------------------
+// Arbiter. Many parts of the OS can trigger a sound at nearly the same time
+// (hover, click, window open, mascot, app). Every named sound passes through
+// here: repeats are throttled, only a few copies may ring at once, small sounds
+// give way to big ones, and the busier it gets the quieter new sounds start.
+// [min gap ms, max copies ringing, priority 0..3, ring time ms]
+const POLICY = {
+  hover: [120, 1, 0, 60], sand: [80, 2, 0, 80], sizzle: [100, 2, 0, 120], countTick: [35, 2, 1, 60],
+  click: [40, 2, 1, 80], blip: [45, 3, 1, 90], gear: [35, 3, 1, 40], knack: [40, 3, 1, 90], toggle: [70, 2, 1, 120],
+  place: [35, 3, 1, 70], crunch: [30, 3, 1, 70], water: [70, 3, 1, 250], whoosh: [160, 2, 1, 250], wheelTick: [40, 2, 1, 60],
+  pop: [26, 6, 2, 120], clack: [24, 6, 2, 100], domino: [24, 6, 2, 100], splat: [30, 5, 2, 150], slam: [70, 2, 2, 250],
+  open: [150, 1, 2, 400], close: [150, 1, 2, 300], minimize: [150, 1, 2, 300], thud: [60, 2, 2, 200], slice: [45, 3, 2, 300],
+  coin: [70, 2, 2, 500], combo: [70, 2, 2, 250], glitter: [150, 1, 2, 500], denied: [150, 1, 2, 250], error: [200, 1, 2, 400],
+  bigPop: [100, 2, 3, 500], shatter: [150, 1, 3, 400], levelUp: [400, 1, 3, 1400], fanfare: [600, 1, 3, 1400], reveal: [300, 1, 3, 1600],
+  jackpot: [600, 1, 3, 1800], dominoFinale: [600, 1, 3, 1600], boot: [1000, 1, 3, 1600], drop: [600, 1, 3, 1400],
+};
+const DEF = [30, 3, 2, 250];
+const recent = [];   // { name, at, end, pri }
+let depth = 0;
+let bigUntil = 0;
+const debug = typeof location !== 'undefined' && /[?&]sounddebug/.test(location.search);
+
+for (const name of Object.keys(sfx)) {
+  const raw = sfx[name];
+  const [gap, copies, pri, ring] = POLICY[name] || DEF;
+  sfx[name] = (...args) => {
+    if (depth > 0) return raw.apply(sfx, args);       // inner calls of a bigger sound
+    const now = performance.now();
+    while (recent.length && now - recent[0].at > 1500) recent.shift();
+    const same = recent.filter((r) => r.name === name);
+    if (same.length && now - same[same.length - 1].at < gap) return undefined;
+    if (same.filter((r) => r.end > now).length >= copies) return undefined;
+    if (pri <= 1 && now < bigUntil) return undefined;            // a big sound is ringing
+    // a louder kind of sound in the last 60 ms wins over this one
+    if (pri <= 1 && recent.some((r) => r.pri > pri && now - r.at < 60)) return undefined;
+    // thin out when it gets busy: every sound in the last 120 ms makes this one quieter
+    const busy = recent.filter((r) => now - r.at < 120).length;
+    SCALE = 1 / (1 + busy * 0.28);
+    if (pri === 3) { bigUntil = now + Math.min(450, ring * 0.35); SCALE = 1; }
+    recent.push({ name, at: now, end: now + ring, pri });
+    if (debug && (voices > 24 || busy > 5)) console.warn('[sound]', name, 'voices', voices, 'busy', busy);
+    depth++;
+    try { return raw.apply(sfx, args); } finally { depth--; SCALE = 1; }
+  };
+}
 
 export { st };

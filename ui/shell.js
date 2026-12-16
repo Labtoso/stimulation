@@ -368,7 +368,6 @@ export function initShell() {
     const b = e.target.closest('[data-app]');
     if (!b || b.classList.contains('dock-item')) return;
     if (b.closest('#startmenu')) closeStart();
-    sfx.click();
     haptic('click');
     const r = b.getBoundingClientRect();
     burst(r.left + r.width / 2, r.top + r.height / 2, { count: 10, speed: 200, life: 0.45, size: 3 });

@@ -143,7 +143,7 @@ export function say(text, ms = 3200, force = false) {
   el.addEventListener('click', () => { el.classList.add('is-out'); setTimeout(() => el.remove(), 200); });
   setTimeout(() => { el.classList.add('is-out'); setTimeout(() => el.remove(), 200); }, ms);
   bounce.v -= 6;
-  if (state.settings.mascotVoice !== false) chirp(text.length);
+  if (state.settings.mascotVoice === true) chirp(text.length);
 }
 
 function chirp(len) {

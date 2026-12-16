@@ -337,7 +337,6 @@ export default {
         cap.innerHTML = chunk.map((_, k) => `<b class="${k === chunk.length - 1 ? 'now' : ''}"></b>`).join(' ');
         cap.querySelectorAll('b').forEach((b, k) => { b.textContent = chunk[k]; });
         cap.parentElement.classList.remove('pop'); void cap.parentElement.offsetWidth; cap.parentElement.classList.add('pop');
-        if (wi < words.length && !soundOn) sfx.blip(5 + (wi % 5), 0.01, 'ui');
       }
       $('prog').style.width = `${Math.min(100, (wi / (words.length + 4)) * 100)}%`;
       panes.forEach((p, i) => {

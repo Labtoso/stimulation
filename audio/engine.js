@@ -92,14 +92,14 @@ export function unlockAudio() {
   master.gain.value = 0;
 
   comp = ctx.createDynamicsCompressor();
-  comp.threshold.value = -10;
-  comp.knee.value = 8;
-  comp.ratio.value = 12;
-  comp.attack.value = 0.003;
-  comp.release.value = 0.15;
+  comp.threshold.value = -16;
+  comp.knee.value = 14;
+  comp.ratio.value = 5;
+  comp.attack.value = 0.004;
+  comp.release.value = 0.22;
 
   clip = ctx.createWaveShaper();
-  clip.curve = makeClipCurve(1.5);
+  clip.curve = makeClipCurve(1.1);
   clip.oversample = 'none';
 
   ceiling = ctx.createGain();
@@ -161,7 +161,7 @@ export function applyVolume(fromZero = false) {
   if (!started) return;
   // Makeup gain in front of the limiter: individual sounds are mixed quietly so
   // dozens can overlap, this brings the sum back up, the limiter caps the peaks.
-  const target = state.settings.muted ? 0 : Math.pow(state.settings.volume, 1.2) * 2.5;
+  const target = state.settings.muted ? 0 : Math.pow(state.settings.volume, 1.2) * 2.2;
   const now = ctx.currentTime;
   master.gain.cancelScheduledValues(now);
   if (fromZero) master.gain.setValueAtTime(0, now);

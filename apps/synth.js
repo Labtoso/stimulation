@@ -70,6 +70,8 @@ export default {
       },
     });
     ctx.onClose(() => seq.stop());
+    ctx.on('window:minimize', (w) => { if (w === ctx.win) seq.stop(); });
+    ctx.on('window:restore', (w) => { if (w === ctx.win && (looping || metro)) ensureSeq(); });
 
     function ensureSeq() { if (!seq.running) seq.start(); }
 

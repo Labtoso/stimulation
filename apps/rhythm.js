@@ -108,6 +108,7 @@ export default {
       }
     }
     ctx.onClose(() => seq?.stop());
+    ctx.on('window:minimize', (w) => { if (w === ctx.win && playing) stopSong(false); });
 
     function press(lane) {
       if (!playing) return;
